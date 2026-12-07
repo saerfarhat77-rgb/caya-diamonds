@@ -263,14 +263,14 @@
   async function pagar(raiz, usarCashback) {
     if (contaAtiva()) {
       const d = await servidor('checkout', { itens: itensServidor(), usarCashback: !!usarCashback, voltar: pagina('obrigado'), visitante });
-      const resumo = itens.map((i) => ({ nome: i.nome, detalhe: i.detalhe, qtd: i.qtd, preco: i.preco, aros: i.aros, medidas: i.medidas }));
+      const resumo = itens.map((i) => ({ id: i.id, escolha: escolhaDe(i), nome: i.nome, detalhe: i.detalhe, qtd: i.qtd, preco: i.preco, aros: i.aros, medidas: i.medidas }));
       try { localStorage.setItem('caya-ultimo-pedido', JSON.stringify({ pedido: d.pedido, itens: resumo, total: d.total / 100,
         desconto: d.desconto / 100, cashback: d.cashback / 100 })); } catch (_) {}
       location.href = d.url;
       return;
     }
     const pedido = 'CAYA-' + new Date().toISOString().replace(/\D/g, '').slice(2, 14) + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
-    const resumo = itens.map((i) => ({ nome: i.nome, detalhe: i.detalhe, qtd: i.qtd, preco: i.preco, aros: i.aros, medidas: i.medidas }));
+    const resumo = itens.map((i) => ({ id: i.id, escolha: escolhaDe(i), nome: i.nome, detalhe: i.detalhe, qtd: i.qtd, preco: i.preco, aros: i.aros, medidas: i.medidas }));
     try { localStorage.setItem('caya-ultimo-pedido', JSON.stringify({ pedido, itens: resumo, total: sacola.total() })); } catch (_) {}
     const r = await fetch('https://api.checkout.infinitepay.io/links', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },

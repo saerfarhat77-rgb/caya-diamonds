@@ -7,7 +7,7 @@
 <title>Sua conta | Caya Diamonds</title>
 <link rel="icon" href="../assets/marca/favicon.png">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261124160724">
+<link rel="stylesheet" href="../assets/site.css?v=20261207162710">
 <style>
 .conta{max-width:760px;margin:0 auto;padding:clamp(56px,8vw,120px) var(--g) var(--respiro)}
 .conta h1{font-weight:300;font-stretch:112%;font-size:clamp(32px,3.6vw,52px);line-height:1.05}
@@ -119,12 +119,13 @@
   <div><b>Ajuda</b><p><a href="../ajuda/?p=trocas">Trocas e devoluções</a><br><a href="../ajuda/?p=privacidade">Privacidade</a></p></div>
 </footer>
 
-<script src="../data/catalogo.js?v=20261124160724"></script>
-<script src="../data/promo.js?v=20261124160724"></script>
-<script src="../js/comum.js?v=20261124160724"></script>
-<script src="../js/sacola.js?v=20261124160724"></script>
-<script src="../js/preferencia.js?v=20261124160724"></script>
-<script src="../js/faixa.js?v=20261124160724"></script>
+<script src="../data/catalogo.js?v=20261207162710"></script>
+<script src="../data/entrega.js?v=20261207162710"></script>
+<script src="../data/promo.js?v=20261207162710"></script>
+<script src="../js/comum.js?v=20261207162710"></script>
+<script src="../js/sacola.js?v=20261207162710"></script>
+<script src="../js/preferencia.js?v=20261207162710"></script>
+<script src="../js/faixa.js?v=20261207162710"></script>
 <script>
 (async function(){
 const {C,brl}=Caya, $=s=>document.querySelector(s);
@@ -177,7 +178,7 @@ async function mostrarConta(user){
   $('#email-conta').textContent=user.email||'';
   const [cli,ped,cb]=await Promise.all([
     sb.from('clientes').select('nome,telefone').eq('id',user.id).maybeSingle(),
-    sb.from('pedidos').select('order_nsu,itens,total,status,criado_em,pago_em,desconto_primeira,cashback_usado').neq('status','pendente').order('criado_em',{ascending:false}),
+    sb.from('pedidos').select('order_nsu,itens,total,status,criado_em,pago_em,desconto_primeira,cashback_usado,entrega_prevista,entrega_status,rastreio').neq('status','pendente').order('criado_em',{ascending:false}),
     sb.from('cashback_saldos').select('valor,restante,libera_em,expira_em,status_origem,pedido').order('expira_em'),
   ]);
   const nome=(cli.data&&cli.data.nome)||'';
@@ -192,7 +193,7 @@ async function mostrarConta(user){
   $('#cb-lista').innerHTML=disp.filter(c=>c.restante>0).map(c=>`<div class="linha"><span>Cashback do pedido ${c.pedido}</span><small>vale até ${dataBR(c.expira_em)}</small><span class="mono">${reais(c.restante)}</span></div>`).join('');
   const pagos=(ped.data||[]).filter(p=>p.status==='pago');
   $('#oferta').hidden=pagos.length>0||semPrimeira;
-  $('#compras').innerHTML=(ped.data||[]).length?(ped.data||[]).map(p=>`<div class="linha"><span>${(p.itens||[]).map(i=>i.nome+(i.qtd>1?' ×'+i.qtd:'')).join(', ')}</span><small>${p.order_nsu} · ${dataBR(p.pago_em||p.criado_em)}${p.status==='cancelado'?' · cancelado':''}</small><span class="mono">${reais(p.total)}${p.desconto_primeira||p.cashback_usado?`<small>${p.desconto_primeira?'1ª compra −'+reais(p.desconto_primeira):''}${p.desconto_primeira&&p.cashback_usado?' · ':''}${p.cashback_usado?'cashback −'+reais(p.cashback_usado):''}</small>`:''}</span></div>`).join(''):'<p class="vazio">Nenhuma compra ainda.</p>';
+  $('#compras').innerHTML=(ped.data||[]).length?(ped.data||[]).map(p=>`<div class="linha"><span>${(p.itens||[]).map(i=>i.nome+(i.qtd>1?' ×'+i.qtd:'')).join(', ')}</span><small>${p.order_nsu} · ${dataBR(p.pago_em||p.criado_em)}${p.status==='cancelado'?' · cancelado':''}${p.status==='pago'?(p.entrega_status==='entregue'?' · entregue':p.entrega_status==='enviado'?' · enviado'+(p.rastreio?' (rastreio '+p.rastreio+')':''):p.entrega_prevista?' · entrega até '+new Date(p.entrega_prevista+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''):''}</small><span class="mono">${reais(p.total)}${p.desconto_primeira||p.cashback_usado?`<small>${p.desconto_primeira?'1ª compra −'+reais(p.desconto_primeira):''}${p.desconto_primeira&&p.cashback_usado?' · ':''}${p.cashback_usado?'cashback −'+reais(p.cashback_usado):''}</small>`:''}</span></div>`).join(''):'<p class="vazio">Nenhuma compra ainda.</p>';
 }
 $('#form-dados').onsubmit=async ev=>{
   ev.preventDefault(); const {data:{user}}=await sb.auth.getUser(); if(!user) return;

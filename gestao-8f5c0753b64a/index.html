@@ -14,7 +14,7 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-apple-180.png">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261124160724">
+<link rel="stylesheet" href="../assets/site.css?v=20261207162710">
 <style>
 :root{--ok:#141414;--suave:rgba(20,20,20,.06);--suave-2:rgba(20,20,20,.12);--barra:64px;--ease-saida:cubic-bezier(.16,1,.3,1)}
 html{scrollbar-color:var(--linha) transparent}
@@ -151,6 +151,31 @@ body{min-height:100dvh}
 .sm select,.sm textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--linha);background:var(--branco);color:var(--preto);border-radius:0}
 .sm textarea{min-height:70px;resize:vertical}
 .sm .salvo{font-size:12px;color:var(--cinza);min-height:1em;margin-top:6px}
+.ent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 40px;padding:26px 0;border-bottom:1px solid var(--linha)}
+#entregas .ent:first-child{border-top:1px solid var(--linha-forte);margin-top:18px}
+.ent h3{font-weight:400;font-size:20px;line-height:1.25}
+.ent .meta{font-size:12px;color:var(--cinza);margin-top:4px}
+.ent .itens{margin-top:12px;font-size:14px;line-height:1.55;color:var(--texto-2)}
+.ent .itens small{color:var(--cinza);font-size:12px}
+.ent .prazo{font-weight:300;font-stretch:108%;font-size:28px;line-height:1.1}
+.ent .falta{display:inline-block;margin-top:6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--linha);color:var(--texto-2)}
+.ent .falta.urgente{background:var(--preto);color:var(--fundo);border-color:var(--preto)}
+.ent .falta.ok{border-color:var(--preto);color:var(--preto)}
+.ent .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ent .acoes a{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid var(--preto);font-size:11px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none}
+.ent .acoes a.cheio{background:var(--preto);color:var(--fundo)}
+.ent .acoes svg{width:15px;height:15px}
+.ent .etapas{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--linha);background:var(--branco);margin-top:16px}
+.ent .etapas button{padding:10px 2px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-2);border-left:1px solid var(--linha)}
+.ent .etapas button:first-child{border-left:0}
+.ent .etapas button.feito{color:var(--preto)}
+.ent .etapas button[aria-pressed="true"]{background:var(--preto);color:var(--fundo)}
+.ent label{display:grid;gap:6px;font-size:12px;color:var(--texto-2);margin-top:14px}
+.ent input,.ent textarea{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--linha);background:var(--branco);color:var(--preto);border-radius:0;width:100%}
+.ent textarea{min-height:64px;resize:vertical}
+.ent .duas-c{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.ent .salvo{font-size:12px;color:var(--cinza);min-height:1em;margin-top:6px}
+@media (max-width:760px){ .ent{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:760px){ .sm{grid-template-columns:minmax(0,1fr)} .abas a .contagem{position:absolute;top:4px;left:calc(50% + 6px)} }
 .mais{margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:.3em;color:var(--texto-2)}
 
@@ -226,6 +251,7 @@ body{min-height:100dvh}
   <nav class="abas" id="abas" aria-label="Seções" hidden>
     <a href="#hoje" data-aba="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>Hoje</a>
     <a href="#vendas" data-aba="vendas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 4h10l3 5-8 11L4 9z"/><path d="M4 9h16M9.5 4 12 20M14.5 4 12 20"/></svg>Vendas</a>
+    <a href="#pedidos" data-aba="pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>Pedidos<i class="contagem" id="ent-urgentes" hidden></i></a>
     <a href="#visitas" data-aba="visitas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Visitas</a>
     <a href="#clientes" data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Clientes</a>
     <a href="#sob-medida" data-aba="sob-medida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3.5 14 9l5.5.5-4.2 3.6L16.6 19 12 16l-4.6 3 1.3-5.9L4.5 9.5 10 9z"/></svg>Sob medida<i class="contagem" id="sm-novos" hidden></i></a>
@@ -286,6 +312,16 @@ body{min-height:100dvh}
       </div>
     </section>
 
+    <!-- PEDIDOS (entregas) -->
+    <section data-sec="pedidos" hidden>
+      <h1 class="manchete" id="ent-manchete">&nbsp;</h1>
+      <p class="linha-fina" id="ent-fina"></p>
+      <div class="filtro-sm filtro-ent" role="group" aria-label="Mostrar">
+        <button type="button" data-f="abertos" aria-pressed="true">A entregar</button><button type="button" data-f="entregues">Entregues</button>
+      </div>
+      <div id="entregas"></div>
+    </section>
+
     <!-- VISITAS -->
     <section data-sec="visitas" hidden>
       <h1 class="manchete"><span class="num" id="vi-total">0</span> visitantes</h1>
@@ -327,8 +363,9 @@ body{min-height:100dvh}
   <p class="msg" id="av-msg" role="status"></p>
 </div>
 
-<script src="../data/catalogo.js?v=20261124160724"></script>
-<script src="../js/comum.js?v=20261124160724"></script>
+<script src="../data/catalogo.js?v=20261207162710"></script>
+<script src="../data/entrega.js?v=20261207162710"></script>
+<script src="../js/comum.js?v=20261207162710"></script>
 <script>
 (async function(){
 const {C,brl}=Caya, $=s=>document.querySelector(s);
@@ -425,7 +462,7 @@ function barras(el,linhas,vazio){
 }
 
 /* ---------- abas ---------- */
-const ABAS=['hoje','vendas','visitas','clientes','sob-medida'];
+const ABAS=['hoje','vendas','pedidos','visitas','clientes','sob-medida'];
 function abrirAba(nome,anima){
   if(!ABAS.includes(nome)) nome='hoje';
   const troca=()=>{ document.querySelectorAll('[data-sec]').forEach(s=>s.hidden=s.dataset.sec!==nome);
@@ -447,7 +484,7 @@ async function carregar(){
   $('#periodo-t').textContent=(dias===1?'Hoje':'Últimos '+dias+' dias')+' · atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const ag=d.no_site||0; $('#ao-vivo').hidden=false; $('#ao-vivo').classList.toggle('ativo',ag>0);
   $('#ao-vivo-t').textContent=ag?plural(ag,'pessoa no site agora','pessoas no site agora'):'ninguém no site agora';
-  contarNovos();
+  contarNovos(); contarUrgentes();
   desenharAba(ABAS.find(a=>!document.querySelector(`[data-sec="${a}"]`).hidden)||'hoje');
   if(novaVenda&&navigator.vibrate) navigator.vibrate([30,60,30]);
 }
@@ -495,6 +532,9 @@ function desenharAba(nome){
     barras($('#regioes'),d.regioes.slice(0,10).map(x=>({nome:esc(x.nome),v:x.sessoes})));
     barras($('#campanhas'),d.campanhas.map(x=>({nome:esc(x.campanha),v:x.sessoes})),'Nenhuma visita por link de campanha.');
     barras($('#na-sacola'),d.pecas_sacola.slice(0,10).map(p=>({nome:esc(p.peca),v:p.vezes})),'Nada foi colocado na sacola.');
+  }
+  if(nome==='pedidos'){
+    if(!document.activeElement||!document.activeElement.closest('#entregas')) entregas();
   }
   if(nome==='sob-medida'){
     /* nao redesenha por cima de quem esta escrevendo uma nota */
@@ -552,8 +592,89 @@ function sobMedida(){
     art.querySelector('[data-campo=notas]').onchange=e=>salvar({notas:e.target.value});
   });
 }
-document.querySelectorAll('.filtro-sm button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('.filtro-sm button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); filtroSM=b.dataset.f; sobMedida(); });
+document.querySelectorAll('[data-sec="sob-medida"] .filtro-sm button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-sec="sob-medida"] .filtro-sm button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); filtroSM=b.dataset.f; sobMedida(); });
+
+/* ---------- pedidos pagos: prazo e entrega ---------- */
+const ETAPAS=[['a produzir','A produzir'],['em producao','Produção'],['pronto','Pronto'],['enviado','Enviado'],['entregue','Entregue']];
+const FERIADOS=(window.CAYA_ENTREGA&&CAYA_ENTREGA.feriados)||[];
+let filtroEnt='abertos';
+const isoDia=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const hojeISO=()=>isoDia(new Date());
+const util=d=>d.getDay()%6!==0&&!FERIADOS.includes(isoDia(d));
+/* dias uteis de hoje ate a data (negativo = atrasado) */
+function diasAte(iso){
+  const alvo=new Date(iso+'T12:00:00'), d=new Date(); d.setHours(12,0,0,0);
+  if(isoDia(d)===iso) return 0;
+  const passo=alvo>d?1:-1; let n=0;
+  while(isoDia(d)!==iso){ d.setDate(d.getDate()+passo); if(util(d)) n+=passo; }
+  return n;
+}
+const dataLonga=iso=>new Date(iso+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+function faltaTxt(p){
+  if(p.entrega_status==='entregue') return {t:'entregue'+(p.entregue_em?' em '+new Date(p.entregue_em).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''),c:''};
+  if(!p.entrega_prevista) return {t:'sem data',c:'urgente'};
+  const n=diasAte(p.entrega_prevista);
+  if(n<0) return {t:'atrasado '+plural(-n,'dia útil','dias úteis'),c:'urgente'};
+  if(n===0) return {t:'entregar hoje',c:'urgente'};
+  if(n===1) return {t:'entregar amanhã',c:'urgente'};
+  return {t:'faltam '+plural(n,'dia útil','dias úteis'),c:'ok'};
+}
+const urgente=p=>p.entrega_status!=='entregue'&&(!p.entrega_prevista||diasAte(p.entrega_prevista)<=1);
+function contarUrgentes(){ const n=(dados.entregas||[]).filter(urgente).length; const b=$('#ent-urgentes'); b.hidden=!n; b.textContent=n; }
+function entregas(){
+  const todos=dados.entregas||[], abertos=todos.filter(p=>p.entrega_status!=='entregue');
+  const lista=filtroEnt==='abertos'?abertos:todos.filter(p=>p.entrega_status==='entregue').sort((a,b)=>String(b.entregue_em).localeCompare(String(a.entregue_em)));
+  const atrasados=abertos.filter(p=>p.entrega_prevista&&diasAte(p.entrega_prevista)<0).length, hojeAm=abertos.filter(p=>p.entrega_prevista&&[0,1].includes(diasAte(p.entrega_prevista))).length;
+  $('#ent-manchete').innerHTML=abertos.length?`<span class="num">${N(abertos.length)}</span> ${abertos.length===1?'pedido para entregar':'pedidos para entregar'}`:'Nenhuma entrega pendente';
+  $('#ent-fina').innerHTML=[atrasados?`<b>${plural(atrasados,'atrasado','atrasados')}</b>`:'',hojeAm?`<b>${N(hojeAm)}</b> para hoje ou amanhã`:'',
+    'pronta entrega em 2 dias úteis, o resto em 7'].filter(Boolean).join(' · ')+'.';
+  if(!lista.length){ $('#entregas').innerHTML=`<p class="vazio" style="margin-top:18px">${filtroEnt==='abertos'?'Quando uma venda for paga, o pedido aparece aqui com a data de entrega.':'Nenhum pedido entregue nos últimos 60 dias.'}</p>`; return; }
+  $('#entregas').innerHTML=lista.map(p=>{
+    const c=p.clientes||{}, nome=c.nome||c.email||'Cliente sem conta', primeiro=String(c.nome||'').split(' ')[0];
+    const tel=String(c.telefone||'').replace(/\D/g,''), f=faltaTxt(p), k=ETAPAS.findIndex(e=>e[0]===p.entrega_status);
+    const quando=p.entrega_prevista?new Date(p.entrega_prevista+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
+    const msg=encodeURIComponent(`Olá${primeiro?', '+primeiro:''}! Aqui é da Caya Diamonds. Seu pedido ${p.order_nsu} `+
+      (p.entrega_status==='enviado'?`já foi enviado${p.rastreio?' (rastreio '+p.rastreio+')':''}`:p.entrega_status==='entregue'?'foi entregue. Esperamos que você ame a sua joia!':`tem entrega prevista até ${quando}`)+'.');
+    const zap=tel?`<a class="cheio" href="https://wa.me/${tel.length<=11?'55'+tel:tel}?text=${msg}" target="_blank" rel="noopener">${ICO.zap}WhatsApp</a>`:'';
+    const mail=c.email?`<a href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Seu pedido Caya '+p.order_nsu)}">E-mail</a>`:'';
+    const recibo=p.receipt_url?`<a href="${esc(p.receipt_url)}" target="_blank" rel="noopener">Recibo</a>`:'';
+    return `<article class="ent" data-id="${esc(p.order_nsu)}">
+      <div>
+        <h3>${esc(nome)}</h3>
+        <p class="meta">${esc(p.order_nsu)} · pago ${p.pago_em?hora(p.pago_em):''} · ${R(p.total)}${p.metodo?' · '+(p.metodo==='pix'?'Pix':'cartão'+(p.parcelas>1?' '+p.parcelas+'x':'')):''}</p>
+        <p class="itens">${(p.itens||[]).map(i=>esc(i.nome)+(i.qtd>1?' ×'+i.qtd:'')+`<br><small>${esc(i.detalhe||'')}${i.aros&&i.aros.length?' · '+esc(i.aros.join(', ')):''}${i.prazo?' · '+(i.prazo<=2?'pronta entrega':i.prazo+' dias úteis'):''}</small>`).join('<br>')}</p>
+        ${c.email||c.telefone?`<p class="meta">${esc([c.telefone,c.email].filter(Boolean).join(' · '))}</p>`:'<p class="meta">Sem conta: contato e endereço estão no recibo da InfinitePay.</p>'}
+        <div class="acoes">${zap}${mail}${recibo}</div>
+      </div>
+      <div>
+        <p class="meta">Entregar até${p.prazo_dias?' · '+p.prazo_dias+' dias úteis':''}</p>
+        <p class="prazo">${p.entrega_prevista?esc(dataLonga(p.entrega_prevista)):'Sem data'}</p>
+        <span class="falta ${f.c}">${esc(f.t)}</span>
+        <div class="etapas" role="group" aria-label="Situação da entrega">${ETAPAS.map(([v,t],i)=>`<button type="button" data-st="${v}" aria-pressed="${v===p.entrega_status}" class="${i<k?'feito':''}">${t}</button>`).join('')}</div>
+        <div class="duas-c">
+          <label>Nova data<input type="date" data-campo="entrega_prevista" value="${esc(p.entrega_prevista||'')}"></label>
+          <label>Rastreio<input data-campo="rastreio" placeholder="Correios ou portador" value="${esc(p.rastreio||'')}"></label>
+        </div>
+        <label>Notas internas<textarea data-campo="entrega_notas" placeholder="Ex.: cliente pediu para entregar antes do dia 20; endereço confirmado">${esc(p.entrega_notas||'')}</textarea></label>
+        <p class="salvo" role="status"></p>
+      </div></article>`;}).join('');
+  $('#entregas').querySelectorAll('.ent').forEach(art=>{
+    const id=art.dataset.id, aviso=art.querySelector('.salvo');
+    const salvar=async(corpo,redesenha)=>{ aviso.textContent='Salvando…';
+      try{ await Caya.servidor('painel',{acao:'entrega',pedido:id,...corpo}); aviso.textContent='Salvo.';
+        const p=(dados.entregas||[]).find(x=>x.order_nsu===id);
+        if(p){ Object.assign(p,corpo); if(corpo.entrega_status) p.entregue_em=corpo.entrega_status==='entregue'?new Date().toISOString():null; }
+        contarUrgentes(); if(redesenha) entregas(); }
+      catch(e){ aviso.textContent='Não salvou: '+e.message; } };
+    art.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>salvar({entrega_status:b.dataset.st},true));
+    art.querySelector('[data-campo=entrega_prevista]').onchange=e=>{ if(e.target.value) salvar({entrega_prevista:e.target.value},true); };
+    art.querySelector('[data-campo=rastreio]').onchange=e=>salvar({rastreio:e.target.value});
+    art.querySelector('[data-campo=entrega_notas]').onchange=e=>salvar({entrega_notas:e.target.value});
+  });
+}
+document.querySelectorAll('.filtro-ent button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.filtro-ent button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); filtroEnt=b.dataset.f; entregas(); });
 
 function visitantes(){
   const vs=dados.visitantes||[];

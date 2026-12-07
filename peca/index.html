@@ -7,7 +7,7 @@
 <link rel="icon" href="../assets/marca/favicon.png">
 <meta name="description" content="Diamante natural e ouro 18k.">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261124160724">
+<link rel="stylesheet" href="../assets/site.css?v=20261207162710">
 <style>
 /* ---------- pagina da peca ---------- */
 .trilha{padding:28px var(--g) 0;font-size:11px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:var(--cinza);font-stretch:110%}
@@ -34,6 +34,9 @@
 @media (max-width:760px){.escala-rot{font-size:10px;letter-spacing:.04em;padding:4px 6px;bottom:4%}}
 .gia{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--preto)}
 .gia[hidden]{display:none}
+.prazo-entrega{font-size:13px;color:var(--preto)}
+.prazo-entrega small{display:block;font-size:12px;color:#6f6f6f;margin-top:2px}
+.prazo-entrega:empty{display:none}
 .miniaturas button{width:64px;aspect-ratio:4/5;overflow:hidden;opacity:.55;transition:opacity .25s var(--ease);outline-offset:3px}
 .miniaturas button img{width:100%;height:100%;object-fit:cover}
 .miniaturas button:hover{opacity:.85}
@@ -127,12 +130,13 @@
   <div><b>Ajuda</b><p><a href="../ajuda/?p=trocas">Trocas e devoluções</a><br><a href="../ajuda/?p=garantia">Garantia</a><br><a href="../ajuda/?p=entrega">Prazos e entrega</a><br><a href="../ajuda/?p=aro">Medida do aro</a></p></div>
 </footer>
 
-<script src="../data/catalogo.js?v=20261124160724"></script>
-<script src="../data/promo.js?v=20261124160724"></script>
-<script src="../js/comum.js?v=20261124160724"></script>
-<script src="../js/sacola.js?v=20261124160724"></script>
-<script src="../js/preferencia.js?v=20261124160724"></script>
-<script src="../js/faixa.js?v=20261124160724"></script>
+<script src="../data/catalogo.js?v=20261207162710"></script>
+<script src="../data/entrega.js?v=20261207162710"></script>
+<script src="../data/promo.js?v=20261207162710"></script>
+<script src="../js/comum.js?v=20261207162710"></script>
+<script src="../js/sacola.js?v=20261207162710"></script>
+<script src="../js/preferencia.js?v=20261207162710"></script>
+<script src="../js/faixa.js?v=20261207162710"></script>
 <script>
 (function(){
 const {C,brl,ct,nomeBanda,corBanda,peca,variacao,rotulo,aPartirDe,lerEndereco,sacola,linkWhatsApp}=Caya;
@@ -176,6 +180,7 @@ main.innerHTML=`
         <span class="selo-promo" data-r="selo" hidden></span>
         <span class="parcela" data-r="parcela"></span>
         <span class="gia" data-r="gia" hidden>Diamante com certificado GIA</span>
+        <span class="prazo-entrega" data-r="prazo"></span>
         <p class="resumo">${p.resumo}</p>
       </div>
       <div class="escolhas-peca" style="display:grid;gap:26px"></div>
@@ -246,7 +251,7 @@ function montarSecoes(){
   $('.secoes',main).innerHTML=
     secao('Descrição',`<p>${Caya.textoPeca(p.texto,e.pts)}</p>`,true)+
     secao('Ficha técnica',ficha)+
-    secao('Entrega e trocas','<p>Frete grátis. '+(p.atendimento?'Prazo confirmado pela especialista.':'Pronta em até 2 semanas.')+' Envio pelos Correios com seguro ou entrega em mãos por portador, conforme o valor. Troca em até 30 dias e arrependimento em 7 dias.</p><p style="margin-top:10px"><a href="../ajuda/?p=trocas">Ler a política completa</a></p>')+
+    secao('Entrega e trocas','<p>Frete grátis. '+(window.CAYA_ENTREGA?(CAYA_ENTREGA.pronta(p.id,e)?'Pronta entrega: chega em até '+CAYA_ENTREGA.dias_pronta+' dias úteis depois do pagamento.':'Produzida para você e entregue em até '+CAYA_ENTREGA.dias_producao+' dias úteis depois do pagamento.'):'Prazo confirmado pela especialista.')+' Envio pelos Correios com seguro ou entrega em mãos por portador, conforme o valor. Troca em até 30 dias e arrependimento em 7 dias.</p><p style="margin-top:10px"><a href="../ajuda/?p=trocas">Ler a política completa</a></p>')+
     secao('Atendimento',`<p>Dúvidas sobre a peça, a medida ou o prazo: <a href="${linkWhatsApp('Olá! Tenho uma dúvida sobre o '+p.nome+'.')}" target="_blank" rel="noopener">fale com uma especialista Caya</a>.</p>`);
 }
 
@@ -277,6 +282,10 @@ function atual(){
   const gia=$('[data-r=gia]',main); gia.hidden=!Caya.cert(v); gia.textContent='Diamante com certificado '+Caya.cert(v);
   main.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(e[b.dataset.k])===b.dataset.v));
   const r=(k,t)=>{const x=$(`[data-r=${k}]`,main); if(x) x.textContent=t};
+  /* prazo de entrega: pronta entrega (silicone e estoque) 2 dias uteis, o resto 7 */
+  const pz=$('[data-r=prazo]',main), EN=window.CAYA_ENTREGA;
+  if(pz&&EN&&!p.consulta){ const n=EN.dias(p.id,e), pronta=EN.pronta(p.id,e);
+    pz.innerHTML=(pronta?'Pronta entrega · ':'')+'Entrega em '+n+' dias úteis<small>Comprando hoje, chega até '+EN.texto(EN.data(n))+'. Frete grátis.</small>'; }
   if(e.pts) r('pts',Caya.pedraTxt(p,e.pts));
   if(e.banda) r('banda',nomeBanda(e.banda));
   if(e.ouro) r('ouro',e.ouro[0].toUpperCase()+e.ouro.slice(1));

@@ -15,6 +15,7 @@
         <div class="lista" id="lista"></div>
         <footer>
           <div class="frete"><span>Frete</span><span>Grátis</span></div>
+          <div class="frete" id="prazo-sacola" hidden></div>
           <div class="frete" id="economia" hidden></div>
           <div class="beneficios" id="beneficios" hidden></div>
           <div class="tot"><span>Total</span><span class="mono" id="total">R$ 0</span></div>
@@ -51,6 +52,13 @@
       ec.hidden = !economia;
       if (economia) ec.innerHTML = `<span>Você economiza</span><span class="mono">${brl(economia)}</span>`;
       if (Caya.contaAtiva()) atualizarBeneficios();
+      /* prazo: o pedido sai quando a peca mais demorada fica pronta (2 ou 7 dias uteis) */
+      const EN = window.CAYA_ENTREGA, pz = $('#prazo-sacola');
+      pz.hidden = !EN || !its.length;
+      if (EN && its.length) {
+        const n = Math.max(EN.dias_pronta, ...its.map((i) => EN.dias(i.id, i.escolha || JSON.parse(i.chave.slice(i.chave.indexOf('|') + 1)))));
+        pz.innerHTML = `<span>Entrega</span><span>até ${EN.texto(EN.data(n))} · ${n} dias úteis</span>`;
+      }
       const falta = false;
       const fp = $('#fechar-pedido');
       fp.href = its.length && !falta ? pedidoWhatsApp() : '#';
