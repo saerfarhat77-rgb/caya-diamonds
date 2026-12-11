@@ -582,6 +582,36 @@ window.CAYA = {
    "aros": 1
   },
   {
+   "id": "halo-half-15",
+   "colecao": "halo",
+   "nome": "Halo Half 1.5",
+   "tipo": "Meia aliança",
+   "resumo": "Cinco diamantes naturais de 30 pontos em meia aliança de ouro branco 18k.",
+   "texto": "Meia aliança em ouro branco 18k com cinco diamantes naturais de 30 pontos cada, totalizando 1,50 ct. Cada pedra presa por garras para receber luz de todos os lados. Aro sob medida.",
+   "ficha": [
+    "5 diamantes naturais de 30 pontos cada",
+    "1,50 ct no total",
+    "Ouro branco 18k",
+    "Cravação em garras, meia aliança",
+    "Aro sob medida",
+    "Garantia Caya Diamonds"
+   ],
+   "pedras": "1,50 ct · 5 × 0,30 ct",
+   "eixos": {},
+   "padrao": {},
+   "variacoes": [
+    {
+     "preco": 19488.9,
+     "pix": 17540,
+     "fotos": [
+      "assets/img/halo-half-15-frente.webp",
+      "assets/img/halo-half-15-perfil.webp"
+     ]
+    }
+   ],
+   "aros": 1
+  },
+  {
    "id": "halo-stud",
    "colecao": "halo",
    "nome": "Halo Stud",
