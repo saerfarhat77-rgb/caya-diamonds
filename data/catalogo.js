@@ -612,7 +612,7 @@ window.CAYA = {
      "preco": 19488.9,
      "pix": 17540,
      "fotos": [
-      "assets/img/halo-half-15-still.webp",
+      "assets/img/halo-half-15-still-v2.webp",
       "assets/img/halo-half-15-perfil.webp"
      ]
     },
@@ -621,7 +621,7 @@ window.CAYA = {
      "preco": 19488.9,
      "pix": 17540,
      "fotos": [
-      "assets/img/halo-half-15-still-amarelo.webp"
+      "assets/img/halo-half-15-still-amarelo-v2.webp"
      ]
     }
    ],
