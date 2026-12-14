@@ -604,7 +604,7 @@ window.CAYA = {
      "preco": 19488.9,
      "pix": 17540,
      "fotos": [
-      "assets/img/halo-half-15-frente.webp",
+      "assets/img/halo-half-15-still.webp",
       "assets/img/halo-half-15-perfil.webp"
      ]
     }
