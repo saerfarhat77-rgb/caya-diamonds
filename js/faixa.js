@@ -4,7 +4,8 @@
    Uso: Caya.montarFaixa() */
 (function () {
   Caya.montarFaixa = function () {
-    const P = Caya.promo;
+    /* promocao global; sem ela, a campanha do segundo item (Natal) */
+    const P = (Caya.promo && Caya.promo.faixa && Caya.promo.faixa.titulo) ? Caya.promo : Caya.segundo;
     if (!P || !P.faixa || !P.faixa.titulo) return;
     const faixa = document.createElement('aside');
     faixa.className = 'faixa-promo';

@@ -17,6 +17,8 @@
           <div class="frete"><span>Frete</span><span>Grátis</span></div>
           <div class="frete" id="prazo-sacola" hidden></div>
           <div class="frete" id="economia" hidden></div>
+          <div class="frete" id="segundo-sac" hidden></div>
+          <p class="dica-segundo" id="dica-segundo" hidden></p>
           <div class="beneficios" id="beneficios" hidden></div>
           <div class="tot"><span>Total</span><span class="mono" id="total">R$ 0</span></div>
           <p class="parcela" id="parcela"></p>
@@ -51,6 +53,17 @@
       const ec = $('#economia'), economia = sacola.economia();
       ec.hidden = !economia;
       if (economia) ec.innerHTML = `<span>Você economiza</span><span class="mono">${brl(economia)}</span>`;
+      /* Campanha Natal Caya: desconto da 2a unidade e lembrete quando falta o par */
+      const sg = $('#segundo-sac'), ds = sacola.segundo();
+      sg.hidden = !ds;
+      if (ds) sg.innerHTML = `<span>${Caya.segundo.nome} · 2ª unidade</span><span class="mono">− ${brl(ds)}</span>`;
+      const dica = $('#dica-segundo'), S = Caya.segundo;
+      const conta = {};
+      if (S) its.forEach((i) => { const e = i.escolha || JSON.parse(i.chave.slice(i.chave.indexOf('|') + 1)), x = S.preco(i.id, e.pts);
+        if (x) { const k = i.id + '|' + e.pts; conta[k] = conta[k] || { n: 0, x, nome: i.nome }; conta[k].n += i.qtd; } });
+      const impar = Object.values(conta).find((g) => g.n % 2 === 1);
+      dica.hidden = !impar;
+      if (impar) dica.textContent = `${S.nome}: leve mais um ${impar.nome}, em todas as cores, por ${brl(impar.x)}.`;
       if (Caya.contaAtiva()) atualizarBeneficios();
       /* prazo: o pedido sai quando a peca mais demorada fica pronta (2 ou 7 dias uteis) */
       const EN = window.CAYA_ENTREGA, pz = $('#prazo-sacola');

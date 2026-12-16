@@ -33,6 +33,12 @@
       if (novo < v.preco) { v.preco_cheio = v.preco; v.preco = novo; }
     }));
   }
+  /* "na compra do primeiro, o segundo sai por X" (Campanha Natal Caya, data/promo.js).
+     O preco de cada peca nao muda; o desconto sai na sacola, por grupo peca|tamanho em
+     qualquer cor. O servidor (promo.ts, aplicarSegundo) faz a mesma conta no checkout. */
+  const SEG = window.CAYA_PROMO && window.CAYA_PROMO.segundoVigente && window.CAYA_PROMO.segundoVigente() ? window.CAYA_PROMO : null;
+  const segundo = SEG ? { nome: SEG.segundo.nome, faixa: SEG.segundo.faixa, fim: SEG.segundo.fim,
+                          preco: (id, pts) => SEG.segundoPreco(id, pts) } : null;
   /* preco de uma variacao em HTML: na promocao, o cheio riscado antes do novo.
      `antes` e um rotulo que acompanha o preco que vale ("a partir de "). */
   const precoHTML = (v, antes) => (v.preco_cheio
@@ -143,7 +149,9 @@
     if (itens.length && ult !== retratoSacola()) contarSacola(0); }, 1200);
   const sacola = {
     itens: () => itens,
-    total: () => itens.reduce((s, i) => s + i.preco * i.qtd, 0),
+    total: () => itens.reduce((s, i) => s + i.preco * i.qtd, 0) - descontoSegundo(),
+    /* quanto a regra do segundo item tira da sacola */
+    segundo: () => descontoSegundo(),
     /* quanto a promocao tirou do que esta na sacola */
     economia: () => itens.reduce((s, i) => s + ((i.preco_cheio || i.preco) - i.preco) * i.qtd, 0),
     quantidade: () => itens.reduce((s, i) => s + i.qtd, 0),
@@ -172,6 +180,10 @@
     }),
     ouvir(f) { ouvintes.push(f); f(itens); },
   };
+  function descontoSegundo() {
+    if (!SEG) return 0;
+    return SEG.segundoDesconto(itens.map((i) => ({ id: i.id, pts: escolhaDe(i).pts, preco: i.preco, qtd: i.qtd })));
+  }
   function aroMedido() { try { return localStorage.getItem('caya-aro-medido'); } catch (_) { return null; } }
   /* depois de medir: preenche os aros que ainda estao vazios na sacola */
   function aplicarAroMedido(m) {
@@ -191,6 +203,7 @@
       const aros = n ? ' — ' + Array.from({ length: n }, (_, k) => textoAro((i.medidas || [])[k])).join(', ') : '';
       return `• ${i.nome}${i.detalhe ? ' (' + i.detalhe + ')' : ''} ×${i.qtd} — ${brl(i.preco * i.qtd)}${aros}`;
     });
+    if (descontoSegundo()) linhas.push('• ' + SEG.segundo.nome + ' (2ª unidade): − ' + brl(descontoSegundo()));
     return linkWhatsApp('Olá! Gostaria de finalizar meu pedido Caya:\n' + linhas.join('\n') + '\nTotal: ' + brl(sacola.total()));
   }
 
@@ -278,7 +291,13 @@
         handle: handlePag(),
         order_nsu: pedido,
         redirect_url: pagina('obrigado'),
-        items: itens.map((i) => ({ quantity: i.qtd, price: Math.round(i.preco * 100), description: descricaoItem(i) })),
+        /* desconto do segundo item: sai proporcional em cada linha, como no servidor */
+        items: (function () {
+          const bruto = itens.reduce((s, i) => s + i.preco * i.qtd, 0), f = bruto ? sacola.total() / bruto : 1;
+          const L = itens.map((i) => ({ quantity: 1, price: Math.round(i.preco * i.qtd * f * 100), description: descricaoItem(i) + (i.qtd > 1 ? ' ×' + i.qtd : '') }));
+          if (L.length) L[L.length - 1].price += Math.round(sacola.total() * 100) - L.reduce((s, l) => s + l.price, 0);
+          return L;
+        })(),
       }),
     });
     const d = await r.json().catch(() => ({}));
@@ -307,7 +326,7 @@
 
   const cert = (v) => v.gia ? 'GIA' : (v.cert || '');
   window.Caya = { cert, C, brl, ct, pedraTxt, textoPeca, nomeBanda, corBanda, peca, variacao, rotulo, aPartirDe,
-                  promo: PROMO, precoHTML, precoCartao, parcela10, pctReal, seloFoto, maisBarata,
+                  promo: PROMO, segundo, precoHTML, precoCartao, parcela10, pctReal, seloFoto, maisBarata,
                   lerEndereco, gravarEndereco, sacola, linkWhatsApp, pedidoWhatsApp,
                   padraoCom, definirOuro, pagar, pagina, naPagina, contaAtiva, sb, sessao, servidor, previa, pagamentoAtivo, ouroPreferido: () => ouroPref, aoMudarOuro: (f) => ouvintesOuro.push(f) };
 })();

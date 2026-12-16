@@ -31,6 +31,20 @@ window.CAYA_PROMO = (function () {
   "faixa": {
     "titulo": "Novembro Caya · 15% off em todas as peças",
     "detalhe": "até 30 de novembro"
+  },
+  "segundo": {
+    "ativa": true,
+    "nome": "Campanha Natal Caya",
+    "inicio": "2026-12-16T00:00:00-03:00",
+    "fim": "2026-12-24T23:59:59-03:00",
+    "regras": {
+      "caya-colors|pts=10": 1300,
+      "colors-collection|pts=10": 1800
+    },
+    "faixa": {
+      "titulo": "Campanha Natal Caya · na compra do primeiro, o segundo sai com preço especial",
+      "detalhe": "até 24 de dezembro"
+    }
   }
 };
   const quando = (s) => (s ? Date.parse(s) : null);
@@ -50,6 +64,41 @@ window.CAYA_PROMO = (function () {
     const passo = P.passo || 1;
     const novo = Math.floor((cheio * (100 - P.percentualDe(id))) / 100 / passo) * passo;
     return novo > 0 && novo < cheio ? novo : cheio;
+  };
+  /* "na compra do primeiro, o segundo sai por X" (Campanha Natal Caya).
+     Regra por peca e tamanho ("id|pts=10"), em qualquer cor: a cada 2 unidades
+     do mesmo grupo, 1 sai pelo preco especial. Mesma conta em promo.ts. */
+  const S = P.segundo || null;
+  P.segundoVigente = function () {
+    if (!S || !S.ativa) return false;
+    const agora = Date.now(), i = quando(S.inicio), f = quando(S.fim);
+    return (i === null || agora >= i) && (f === null || agora <= f);
+  };
+  /* chave da regra que vale para a peca/tamanho, ou null */
+  P.segundoChave = function (id, pts) {
+    if (!P.segundoVigente()) return null;
+    const R = S.regras || {};
+    if (R[id + '|pts=' + pts]) return id + '|pts=' + pts;
+    return R[id] ? id : null;
+  };
+  P.segundoPreco = function (id, pts) { const k = P.segundoChave(id, pts); return k ? S.regras[k] : null; };
+  /* desconto em reais de uma lista [{id, pts, preco, qtd}] */
+  P.segundoDesconto = function (itens) {
+    const g = {};
+    itens.forEach(function (i) {
+      const k = P.segundoChave(i.id, i.pts);
+      if (!k) return;
+      g[k] = g[k] || { n: 0, precos: [] };
+      for (let q = 0; q < i.qtd; q++) g[k].precos.push(i.preco);
+      g[k].n += i.qtd;
+    });
+    let d = 0;
+    Object.keys(g).forEach(function (k) {
+      /* as unidades mais baratas do grupo sao as que saem pelo preco especial */
+      const ps = g[k].precos.sort(function (a, b) { return a - b; }), x = S.regras[k];
+      for (let n = 0; n < Math.floor(ps.length / 2); n++) d += Math.max(0, ps[n] - x);
+    });
+    return d;
   };
   return P;
 })();
