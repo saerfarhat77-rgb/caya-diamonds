@@ -40,7 +40,7 @@ window.CAYA_PROMO = (function () {
     "regras": {
       "caya-colors|pts=10": 1300,
       "colors-collection|pts=10": 1800,
-      "solitario-ay01|pts=100": 16005.5,
+      "solitario-ay01|pts=100": 16118,
       "solitario-ay01|pts=30": 5497.9,
       "solitario-ay01|pts=50": 7897.6,
       "halo-half": 11190,
