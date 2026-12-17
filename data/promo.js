@@ -39,7 +39,8 @@ window.CAYA_PROMO = (function () {
     "fim": "2026-12-24T23:59:59-03:00",
     "regras": {
       "caya-colors|pts=10": 1300,
-      "colors-collection|pts=10": 1800
+      "colors-collection|pts=10": 1800,
+      "solitario-ay01|pts=100": 16000
     },
     "faixa": {
       "titulo": "Campanha Natal Caya · na compra do primeiro, o segundo sai com preço especial",
