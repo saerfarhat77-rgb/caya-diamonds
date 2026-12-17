@@ -831,7 +831,7 @@ window.CAYA = {
     {
      "pts": 100,
      "ouro": "branco",
-     "preco": 16900,
+     "preco": 18830,
      "fotos": [
       "assets/img/ay01g-100pt-branco.webp"
      ],
@@ -840,7 +840,7 @@ window.CAYA = {
     {
      "pts": 100,
      "ouro": "amarelo",
-     "preco": 16900,
+     "preco": 18830,
      "fotos": [
       "assets/img/ay01g-100pt-amarelo.webp"
      ],
