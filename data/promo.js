@@ -40,7 +40,7 @@ window.CAYA_PROMO = (function () {
     "regras": {
       "caya-colors|pts=10": 1300,
       "colors-collection|pts=10": 1800,
-      "solitario-ay01|pts=100": 16000
+      "solitario-ay01|pts=100": "15%"
     },
     "faixa": {
       "titulo": "Campanha Natal Caya · na compra do primeiro, o segundo sai com preço especial",
@@ -82,7 +82,15 @@ window.CAYA_PROMO = (function () {
     if (R[id + '|pts=' + pts]) return id + '|pts=' + pts;
     return R[id] ? id : null;
   };
-  P.segundoPreco = function (id, pts) { const k = P.segundoChave(id, pts); return k ? S.regras[k] : null; };
+  /* valor da regra: numero = preco fixo da 2a unidade; "15%" = desconto sobre o preco dela */
+  P.segundoValor = function (k, cheio) {
+    const r = S.regras[k];
+    if (typeof r === 'string' && /%$/.test(r)) return Math.round(cheio * (100 - parseFloat(r))) / 100;
+    return r;
+  };
+  P.segundoPct = function (id, pts) { const k = P.segundoChave(id, pts), r = k && S.regras[k];
+    return typeof r === 'string' && /%$/.test(r) ? parseFloat(r) : null; };
+  P.segundoPreco = function (id, pts, cheio) { const k = P.segundoChave(id, pts); return k ? P.segundoValor(k, cheio) : null; };
   /* desconto em reais de uma lista [{id, pts, preco, qtd}] */
   P.segundoDesconto = function (itens) {
     const g = {};
@@ -96,8 +104,8 @@ window.CAYA_PROMO = (function () {
     let d = 0;
     Object.keys(g).forEach(function (k) {
       /* as unidades mais baratas do grupo sao as que saem pelo preco especial */
-      const ps = g[k].precos.sort(function (a, b) { return a - b; }), x = S.regras[k];
-      for (let n = 0; n < Math.floor(ps.length / 2); n++) d += Math.max(0, ps[n] - x);
+      const ps = g[k].precos.sort(function (a, b) { return a - b; });
+      for (let n = 0; n < Math.floor(ps.length / 2); n++) d += Math.max(0, ps[n] - P.segundoValor(k, ps[n]));
     });
     return d;
   };

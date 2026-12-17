@@ -38,7 +38,7 @@
      qualquer cor. O servidor (promo.ts, aplicarSegundo) faz a mesma conta no checkout. */
   const SEG = window.CAYA_PROMO && window.CAYA_PROMO.segundoVigente && window.CAYA_PROMO.segundoVigente() ? window.CAYA_PROMO : null;
   const segundo = SEG ? { nome: SEG.segundo.nome, faixa: SEG.segundo.faixa, fim: SEG.segundo.fim,
-                          preco: (id, pts) => SEG.segundoPreco(id, pts) } : null;
+                          preco: (id, pts, cheio) => SEG.segundoPreco(id, pts, cheio), pct: (id, pts) => SEG.segundoPct(id, pts) } : null;
   /* preco de uma variacao em HTML: na promocao, o cheio riscado antes do novo.
      `antes` e um rotulo que acompanha o preco que vale ("a partir de "). */
   const precoHTML = (v, antes) => (v.preco_cheio
