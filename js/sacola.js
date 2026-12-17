@@ -60,10 +60,10 @@
       const dica = $('#dica-segundo'), S = Caya.segundo;
       const conta = {};
       if (S) its.forEach((i) => { const e = i.escolha || JSON.parse(i.chave.slice(i.chave.indexOf('|') + 1)), x = S.preco(i.id, e.pts, i.preco), pct = S.pct(i.id, e.pts);
-        if (x) { const k = i.id + '|' + e.pts; conta[k] = conta[k] || { n: 0, x, pct, nome: i.nome, cores: /^(caya-colors|colors-collection)$/.test(i.id) }; conta[k].n += i.qtd; } });
+        if (x) { const k = i.id + '|' + e.pts; conta[k] = conta[k] || { n: 0, x, pct, nome: i.nome, cores: /^(caya-colors|colors-collection)$/.test(i.id), fem: /^(colors-collection|halo-half|halo-half-15)$/.test(i.id) }; conta[k].n += i.qtd; } });
       const impar = Object.values(conta).find((g) => g.n % 2 === 1);
       dica.hidden = !impar;
-      if (impar) dica.textContent = `${S.nome}: leve mais um ${impar.nome}${impar.cores ? ', em todas as cores,' : ''} ${impar.pct ? 'com ' + impar.pct + '% de desconto' : 'por ' + brl(impar.x)}.`;
+      if (impar) dica.textContent = `${S.nome}: leve mais ${impar.fem ? 'uma' : 'um'} ${impar.nome}${impar.cores ? ', em todas as cores,' : ''} ${impar.pct ? 'com ' + impar.pct + '% de desconto' : 'por ' + brl(impar.x)}.`;
       if (Caya.contaAtiva()) atualizarBeneficios();
       /* prazo: o pedido sai quando a peca mais demorada fica pronta (2 ou 7 dias uteis) */
       const EN = window.CAYA_ENTREGA, pz = $('#prazo-sacola');
