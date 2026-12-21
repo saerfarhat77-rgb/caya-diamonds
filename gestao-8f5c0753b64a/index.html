@@ -14,7 +14,7 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-apple-180.png">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261221175501">
+<link rel="stylesheet" href="../assets/site.css?v=20261221180806">
 <style>
 :root{--ok:#141414;--suave:rgba(20,20,20,.06);--suave-2:rgba(20,20,20,.12);--barra:64px;--ease-saida:cubic-bezier(.16,1,.3,1)}
 html{scrollbar-color:var(--linha) transparent}
@@ -205,6 +205,19 @@ a.reg.cli:hover,a.reg.cli:focus-visible{background:var(--suave)}
 .joia .lado{text-align:right}
 .joia .cert{display:inline-block;font-size:12px;text-decoration:underline;padding:6px 0}
 @media (max-width:560px){ .joia{grid-template-columns:88px minmax(0,1fr)} .joia .fotos{grid-row:1/3} .joia .lado{text-align:left;grid-column:2} }
+/* e-mails de cashback para aprovar */
+.em{padding:22px 0;border-bottom:1px solid var(--linha)}
+.em h3{font-weight:400;font-size:18px}
+.em .meta{font-size:12px;color:var(--cinza);margin-top:4px}
+.em label{display:grid;gap:6px;font-size:12px;color:var(--texto-2);margin-top:14px}
+.em select{font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--linha);background:var(--branco);color:var(--preto);border-radius:0;width:100%}
+.em .assunto{font-size:13px;margin-top:14px}
+.em iframe{display:block;width:100%;height:640px;border:1px solid var(--linha);background:#F5F5F3;margin-top:8px}
+.em .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.em .acoes button{padding:12px 16px;border:1px solid var(--preto);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.em .acoes .cheio{background:var(--preto);color:var(--fundo)}
+.em .acoes button:disabled{opacity:.4}
+.em .salvo{font-size:12px;color:var(--cinza);min-height:1em;margin-top:8px}
 .mais{margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:.3em;color:var(--texto-2)}
 
 /* ---------- avisos (popover) ---------- */
@@ -281,7 +294,7 @@ a.reg.cli:hover,a.reg.cli:focus-visible{background:var(--suave)}
     <a href="#vendas" data-aba="vendas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 4h10l3 5-8 11L4 9z"/><path d="M4 9h16M9.5 4 12 20M14.5 4 12 20"/></svg>Vendas</a>
     <a href="#pedidos" data-aba="pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/></svg>Pedidos<i class="contagem" id="ent-urgentes" hidden></i></a>
     <a href="#visitas" data-aba="visitas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Visitas</a>
-    <a href="#clientes" data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Clientes</a>
+    <a href="#clientes" data-aba="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>Clientes<i class="contagem" id="cli-emails" hidden></i></a>
     <a href="#sob-medida" data-aba="sob-medida"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 3.5 14 9l5.5.5-4.2 3.6L16.6 19 12 16l-4.6 3 1.3-5.9L4.5 9.5 10 9z"/></svg>Sob medida<i class="contagem" id="sm-novos" hidden></i></a>
   </nav>
 </header>
@@ -370,6 +383,7 @@ a.reg.cli:hover,a.reg.cli:focus-visible{background:var(--suave)}
       <div id="c-lista">
       <h1 class="manchete" id="c-manchete">&nbsp;</h1>
       <p class="linha-fina" id="c-fina"></p>
+      <div class="bloco" id="bloco-emails" hidden><h2>E-mails para aprovar <span id="em-t"></span></h2><div id="emails"></div></div>
       <div class="bloco"><h2>Cadastrados <span id="cad-t"></span></h2>
         <input class="busca" id="cad-busca" type="search" placeholder="Buscar por nome, e-mail ou telefone" aria-label="Buscar cliente" autocomplete="off">
         <div id="cadastrados"><p class="vazio">Carregando…</p></div></div>
@@ -397,9 +411,9 @@ a.reg.cli:hover,a.reg.cli:focus-visible{background:var(--suave)}
   <p class="msg" id="av-msg" role="status"></p>
 </div>
 
-<script src="../data/catalogo.js?v=20261221175501"></script>
-<script src="../data/entrega.js?v=20261221175501"></script>
-<script src="../js/comum.js?v=20261221175501"></script>
+<script src="../data/catalogo.js?v=20261221180806"></script>
+<script src="../data/entrega.js?v=20261221180806"></script>
+<script src="../js/comum.js?v=20261221180806"></script>
 <script>
 (async function(){
 const {C,brl}=Caya, $=s=>document.querySelector(s);
@@ -520,7 +534,7 @@ async function carregar(){
   $('#periodo-t').textContent=(dias===1?'Hoje':'Últimos '+dias+' dias')+' · atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const ag=d.no_site||0; $('#ao-vivo').hidden=false; $('#ao-vivo').classList.toggle('ativo',ag>0);
   $('#ao-vivo-t').textContent=ag?plural(ag,'pessoa no site agora','pessoas no site agora'):'ninguém no site agora';
-  contarNovos(); contarUrgentes();
+  contarNovos(); contarUrgentes(); contarEmails();
   desenharAba(ABAS.find(a=>!document.querySelector(`[data-sec="${a}"]`).hidden)||'hoje');
   if(novaVenda&&navigator.vibrate) navigator.vibrate([30,60,30]);
 }
@@ -579,7 +593,7 @@ function desenharAba(nome){
   if(nome==='clientes'){
     const ab=d.sacolas_abertas||[], soma=ab.reduce((s,x)=>s+(x.valor||0),0);
     $('#c-fina').innerHTML=`${ab.length?`<b>${R(soma)}</b> em ${plural(ab.length,'sacola aberta','sacolas abertas')}`:'Nenhuma sacola aberta'} · ${plural(r.contas_novas,'conta nova','contas novas')} no período.`;
-    clientes();
+    clientes(); emails();
     $('#sacolas').innerHTML=ab.length?ab.map(s=>{const c=s.cliente||{}, tel=String(c.telefone||'').replace(/\D/g,'');
       const zap=tel?`<a class="chamar" href="https://wa.me/${tel.length<=11?'55'+tel:tel}" target="_blank" rel="noopener">${ICO.zap}Chamar no WhatsApp</a>`:'';
       return `<div class="reg"><span>${esc(c.nome||c.email||'Visitante anônimo')}<small>${atras(s.quando)}${c.email&&c.nome?' · '+esc(c.email):''}</small>${zap}</span>
@@ -588,6 +602,43 @@ function desenharAba(nome){
       :'<p class="vazio">Ninguém com peças paradas na sacola.</p>';
     visitantes();
   }
+}
+/* ---------- e-mails de cashback (o robo prepara, o Saer aprova) ---------- */
+function contarEmails(){ const n=(dados.emails||[]).filter(e=>e.status==='rascunho').length; const b=$('#cli-emails'); b.hidden=!n; b.textContent=n; }
+const OPCOES_PECA=C.pecas.filter(p=>!p.consulta).flatMap(p=>p.variacoes.map(v=>{
+  const escolha=Object.fromEntries(Object.keys(p.eixos).map(k=>[k,v[k]]));
+  const partes=[v.pts&&(p.par?'2 × '+(v.pts/100).toFixed(2).replace('.',',')+' ct':(p.pedras||(v.pts/100).toFixed(2).replace('.',',')+' ct')),
+    v.banda&&'banda '+((C.bandas.find(b=>b.id===v.banda)||{}).nome||v.banda).toLowerCase(),v.ouro&&'ouro '+v.ouro].filter(Boolean);
+  return {valor:JSON.stringify({id:p.id,escolha}),texto:p.nome+(partes.length?' · '+partes.join(' · '):'')+' · '+brl(v.preco)};}));
+let emailsDesenhados='';
+function emails(){
+  const lista=dados.emails||[], pend=lista.filter(e=>e.status==='rascunho'), feitos=lista.filter(e=>e.status!=='rascunho'&&e.status!=='descartado');
+  $('#bloco-emails').hidden=!lista.length;
+  $('#em-t').textContent=pend.length?plural(pend.length,'esperando você','esperando você'):'nenhum pendente';
+  const chave=lista.map(e=>e.id+e.status).join();
+  if(chave===emailsDesenhados||document.activeElement&&document.activeElement.closest('#emails')) return;
+  emailsDesenhados=chave;
+  $('#emails').innerHTML=pend.map(e=>{ const atual=JSON.stringify({id:e.peca&&e.peca.id,escolha:e.peca&&e.peca.escolha});
+    return `<div class="em" data-em="${e.id}"><h3>${esc((e.clientes&&e.clientes.nome)||e.para)}</h3>
+      <p class="meta">${e.tipo==='liberado'?'Cashback liberado':'Cashback vencendo'} · para ${esc(e.para)} · preparado ${atras(e.criado_em)}${e.erro?' · última tentativa falhou: '+esc(e.erro):''}</p>
+      <label>Peça sugerida<select data-peca>${OPCOES_PECA.map(o=>`<option value="${esc(o.valor)}"${o.valor===atual?' selected':''}>${esc(o.texto)}</option>`).join('')}</select></label>
+      <p class="assunto" data-assunto>&nbsp;</p><iframe title="Prévia do e-mail" sandbox="" data-previa></iframe>
+      <div class="acoes"><button type="button" class="cheio" data-enviar disabled>Aprovar e enviar</button><button type="button" data-descartar>Descartar</button></div>
+      <p class="salvo" data-st role="status"></p></div>`; }).join('')
+    +feitos.map(e=>`<div class="reg"><span>${esc((e.clientes&&e.clientes.nome)||e.para)}<small>${e.tipo==='liberado'?'Cashback liberado':'Cashback vencendo'}</small></span><span class="lado"><small>${e.status==='enviado'?'enviado '+atras(e.enviado_em):'enviando'}</small></span></div>`).join('');
+  document.querySelectorAll('[data-em]').forEach(card=>{
+    const id=+card.dataset.em, q=s=>card.querySelector(s), sel=q('[data-peca]'), st=q('[data-st]');
+    const peca=()=>JSON.parse(sel.value);
+    async function previa(){ q('[data-enviar]').disabled=true; st.textContent='Montando a prévia…';
+      try{ const d=await Caya.servidor('painel',{acao:'email_previa',id,peca:peca()}); q('[data-previa]').srcdoc=d.html; q('[data-assunto]').textContent='Assunto: '+d.assunto; st.textContent=''; q('[data-enviar]').disabled=false; }
+      catch(err){ st.textContent=err.message; } }
+    sel.onchange=previa; previa();
+    q('[data-enviar]').onclick=async ev=>{ ev.target.disabled=true; q('[data-descartar]').disabled=true; st.textContent='Enviando…';
+      try{ const d=await Caya.servidor('painel',{acao:'email_enviar',id,peca:peca()}); st.textContent='Enviado para '+d.para+'.'; emailsDesenhados=''; setTimeout(carregar,1500); }
+      catch(err){ st.textContent=err.message; ev.target.disabled=false; q('[data-descartar]').disabled=false; } };
+    q('[data-descartar]').onclick=async ev=>{ if(!confirm('Descartar este e-mail? Ele não será enviado.')) return; ev.target.disabled=true;
+      try{ await Caya.servidor('painel',{acao:'email_descartar',id}); emailsDesenhados=''; carregar(); }catch(err){ st.textContent=err.message; ev.target.disabled=false; } };
+  });
 }
 /* ---------- clientes cadastrados ---------- */
 let cadastros=null, cadastrosEm=0, buscandoCad=false;
