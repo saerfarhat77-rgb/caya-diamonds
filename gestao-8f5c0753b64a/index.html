@@ -14,7 +14,7 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-apple-180.png">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261221180806">
+<link rel="stylesheet" href="../assets/site.css?v=20261221181212">
 <style>
 :root{--ok:#141414;--suave:rgba(20,20,20,.06);--suave-2:rgba(20,20,20,.12);--barra:64px;--ease-saida:cubic-bezier(.16,1,.3,1)}
 html{scrollbar-color:var(--linha) transparent}
@@ -204,8 +204,17 @@ a.reg.cli:hover,a.reg.cli:focus-visible{background:var(--suave)}
 .joia small{display:block;color:var(--cinza);font-size:12px;margin-top:3px}
 .joia .lado{text-align:right}
 .joia .cert{display:inline-block;font-size:12px;text-decoration:underline;padding:6px 0}
-@media (max-width:560px){ .joia{grid-template-columns:88px minmax(0,1fr)} .joia .fotos{grid-row:1/3} .joia .lado{text-align:left;grid-column:2} }
 /* e-mails de cashback para aprovar */
+.joia .lado{grid-row:1;grid-column:3}
+.joia .pago{grid-column:2/-1;grid-row:2}
+.pago{margin-top:4px;padding:12px;border:1px solid var(--linha);background:var(--branco);display:grid;gap:10px;max-width:420px}
+.pago .duas-c{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pago select{font:inherit;font-size:14px;padding:9px 10px;border:1px solid var(--linha);background:var(--branco);color:var(--preto);border-radius:0;width:100%}
+.pago .check{display:flex;gap:8px;align-items:center;font-size:13px}
+.pago button{padding:12px;background:var(--preto);color:var(--fundo);font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.pago button:disabled{opacity:.4}
+.pago .st{font-size:12px;color:var(--cinza);min-height:1em}
+@media (max-width:560px){ .joia{grid-template-columns:88px minmax(0,1fr)} .joia .fotos{grid-row:1/3} .joia .lado{text-align:left;grid-column:2;grid-row:2} .joia .pago{grid-column:1/-1;grid-row:3} }
 .em{padding:22px 0;border-bottom:1px solid var(--linha)}
 .em h3{font-weight:400;font-size:18px}
 .em .meta{font-size:12px;color:var(--cinza);margin-top:4px}
@@ -411,9 +420,9 @@ a.reg.cli:hover,a.reg.cli:focus-visible{background:var(--suave)}
   <p class="msg" id="av-msg" role="status"></p>
 </div>
 
-<script src="../data/catalogo.js?v=20261221180806"></script>
-<script src="../data/entrega.js?v=20261221180806"></script>
-<script src="../js/comum.js?v=20261221180806"></script>
+<script src="../data/catalogo.js?v=20261221181212"></script>
+<script src="../data/entrega.js?v=20261221181212"></script>
+<script src="../js/comum.js?v=20261221181212"></script>
 <script>
 (async function(){
 const {C,brl}=Caya, $=s=>document.querySelector(s);
@@ -603,6 +612,19 @@ function desenharAba(nome){
     visitantes();
   }
 }
+/* pagamento recebido fora do site: marca o pedido como pago */
+document.addEventListener('change',e=>{ const s=e.target.closest('[data-metodo]'); if(s) s.closest('.pago').querySelector('[data-parcelas]').hidden=s.value!=='cartao'; });
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-marcar]'); if(!b) return;
+  const box=b.closest('[data-pagar]'), q=s=>box.querySelector(s), metodo=q('[data-metodo]').value, cb=q('[data-cb]').checked;
+  const forma=q('[data-metodo]').selectedOptions[0].textContent+(metodo==='cartao'?' '+q('[data-parcelas]').value+'x':'');
+  if(!confirm(`Confirmar que o pedido ${box.dataset.pagar} foi pago (${forma})?${cb?'':'\nSem cashback novo.'}`)) return;
+  b.disabled=true; q('[data-st]').textContent='Salvando…';
+  try{ const d=await Caya.servidor('painel',{acao:'marcar_pago',pedido:box.dataset.pagar,metodo,parcelas:+q('[data-parcelas]').value,cashback:cb});
+    q('[data-st]').textContent='Pago. Entrega até '+diaCurto(d.entrega_prevista)+(d.cashback?' · cashback '+R(d.cashback)+' a liberar':'')+'.';
+    cadastrosEm=0; setTimeout(()=>{ clientes(); carregar(); },1200); }
+  catch(err){ q('[data-st]').textContent=err.message; b.disabled=false; }
+});
 /* ---------- e-mails de cashback (o robo prepara, o Saer aprova) ---------- */
 function contarEmails(){ const n=(dados.emails||[]).filter(e=>e.status==='rascunho').length; const b=$('#cli-emails'); b.hidden=!n; b.textContent=n; }
 const OPCOES_PECA=C.pecas.filter(p=>!p.consulta).flatMap(p=>p.variacoes.map(v=>{
@@ -705,6 +727,10 @@ function ficha(c){
       return `<div class="joia"><div class="fotos">${its.map(fotoJoia).join('')}</div><div>${its.map(i=>esc(i.nome+(i.detalhe?' · '+i.detalhe:'')+(i.qtd>1?' ×'+i.qtd:''))+((i.aros||[]).length?`<small>${esc(i.aros.join(', '))}</small>`:'')).join('<br>')}
         <small>${esc(p.order_nsu)} · ${dataBR(p.pago_em||p.criado_em)}${a?' · '+esc(a):''}</small>
         ${its.filter(i=>i.gia&&/^\d+$/.test(i.gia.numero)).map(i=>`<small>GIA ${i.gia.numero} · ${esc(i.gia.resumo)}</small><a class="cert" href="https://www.gia.edu/report-check?locale=en_US&reportno=${i.gia.numero}" target="_blank" rel="noopener">Ver certificado GIA</a>`).join('')}</div>
+        ${p.status==='pendente'?`<div class="pago" data-pagar="${esc(p.order_nsu)}"><div class="duas-c"><select data-metodo aria-label="Forma de pagamento"><option value="pix">Pix</option><option value="cartao">Cartão</option><option value="dinheiro">Dinheiro</option><option value="transferencia">Transferência</option></select>
+          <select data-parcelas aria-label="Parcelas" hidden>${Array.from({length:12},(_,k)=>`<option value="${k+1}">${k+1}x</option>`).join('')}</select></div>
+          <label class="check"><input type="checkbox" data-cb${p.gera_cashback?' checked':''}> Gerar cashback de 15% (${R(Math.min(Math.round(p.total*.15),800000))})</label>
+          <button type="button" data-marcar>Marcar como pago</button><p class="st" data-st role="status"></p></div>`:''}
         <div class="lado"><span class="num">${R(p.total)}</span>${desc?`<small>${desc}</small>`:''}</div></div>`; }).join(''):'<p class="vazio">Nenhuma compra ainda.</p>'}</div>`;
 }
 /* ---------- pedidos sob medida ---------- */
