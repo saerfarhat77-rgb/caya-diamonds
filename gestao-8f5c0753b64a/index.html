@@ -14,7 +14,7 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-apple-180.png">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261221174938">
+<link rel="stylesheet" href="../assets/site.css?v=20261221175501">
 <style>
 :root{--ok:#141414;--suave:rgba(20,20,20,.06);--suave-2:rgba(20,20,20,.12);--barra:64px;--ease-saida:cubic-bezier(.16,1,.3,1)}
 html{scrollbar-color:var(--linha) transparent}
@@ -189,6 +189,22 @@ body{min-height:100dvh}
 .ent .salvo{font-size:12px;color:var(--cinza);min-height:1em;margin-top:6px}
 @media (max-width:760px){ .ent{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:760px){ .sm{grid-template-columns:minmax(0,1fr)} .abas a .contagem{position:absolute;top:4px;left:calc(50% + 6px)} }
+/* clientes cadastrados e ficha */
+.busca{font:inherit;font-size:16px;width:100%;padding:12px 14px;border:1px solid var(--linha);background:var(--branco);color:var(--preto);border-radius:0;margin-bottom:4px}
+.busca:focus{outline:1px solid var(--preto);outline-offset:0;border-color:var(--preto)}
+a.reg.cli{text-decoration:none;color:inherit}
+a.reg.cli:hover,a.reg.cli:focus-visible{background:var(--suave)}
+.reg.cli>span{min-width:0;overflow-wrap:anywhere}
+.voltar{display:inline-block;padding:10px 0;margin-bottom:10px;font-size:12px;color:var(--texto-2)}
+.ficha-dados{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin-top:20px;font-size:14px}
+.ficha-dados dt{color:var(--cinza)} .ficha-dados dd{overflow-wrap:anywhere}
+.joia{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:6px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--linha);font-size:14px}
+.joia .fotos{display:grid;gap:6px}
+.joia .fotos img,.joia .fotos i{display:block;width:88px;height:88px;object-fit:cover;background:var(--suave-2)}
+.joia small{display:block;color:var(--cinza);font-size:12px;margin-top:3px}
+.joia .lado{text-align:right}
+.joia .cert{display:inline-block;font-size:12px;text-decoration:underline;padding:6px 0}
+@media (max-width:560px){ .joia{grid-template-columns:88px minmax(0,1fr)} .joia .fotos{grid-row:1/3} .joia .lado{text-align:left;grid-column:2} }
 .mais{margin-top:14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:underline;text-underline-offset:.3em;color:var(--texto-2)}
 
 /* ---------- avisos (popover) ---------- */
@@ -351,10 +367,16 @@ body{min-height:100dvh}
 
     <!-- CLIENTES -->
     <section data-sec="clientes" hidden>
+      <div id="c-lista">
       <h1 class="manchete" id="c-manchete">&nbsp;</h1>
       <p class="linha-fina" id="c-fina"></p>
+      <div class="bloco"><h2>Cadastrados <span id="cad-t"></span></h2>
+        <input class="busca" id="cad-busca" type="search" placeholder="Buscar por nome, e-mail ou telefone" aria-label="Buscar cliente" autocomplete="off">
+        <div id="cadastrados"><p class="vazio">Carregando…</p></div></div>
       <div class="bloco"><h2>Sacolas abertas <span>sem compra</span></h2><div id="sacolas"></div></div>
       <div class="bloco"><h2>Visitantes <span id="vis-t"></span></h2><div id="visitantes"></div><button type="button" class="mais" id="mais-vis" hidden>Ver mais</button></div>
+      </div>
+      <div id="ficha" hidden></div>
     </section>
 
     <!-- SOB MEDIDA -->
@@ -375,9 +397,9 @@ body{min-height:100dvh}
   <p class="msg" id="av-msg" role="status"></p>
 </div>
 
-<script src="../data/catalogo.js?v=20261221174938"></script>
-<script src="../data/entrega.js?v=20261221174938"></script>
-<script src="../js/comum.js?v=20261221174938"></script>
+<script src="../data/catalogo.js?v=20261221175501"></script>
+<script src="../data/entrega.js?v=20261221175501"></script>
+<script src="../js/comum.js?v=20261221175501"></script>
 <script>
 (async function(){
 const {C,brl}=Caya, $=s=>document.querySelector(s);
@@ -474,8 +496,10 @@ function barras(el,linhas,vazio){
 }
 
 /* ---------- abas ---------- */
+let clienteAberto=null;
 const ABAS=['hoje','vendas','pedidos','visitas','clientes','sob-medida'];
 function abrirAba(nome,anima){
+  const [aba,id]=String(nome).split('/'); nome=aba; clienteAberto=aba==='clientes'&&id?id:null;
   if(!ABAS.includes(nome)) nome='hoje';
   const troca=()=>{ document.querySelectorAll('[data-sec]').forEach(s=>s.hidden=s.dataset.sec!==nome);
     document.querySelectorAll('.abas a').forEach(a=>{ if(a.dataset.aba===nome) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
@@ -554,8 +578,8 @@ function desenharAba(nome){
   }
   if(nome==='clientes'){
     const ab=d.sacolas_abertas||[], soma=ab.reduce((s,x)=>s+(x.valor||0),0);
-    $('#c-manchete').innerHTML=ab.length?`<span class="num">${R(soma)}</span> esperando na sacola`:'Nenhuma sacola aberta';
-    $('#c-fina').innerHTML=`${plural(ab.length,'sacola aberta','sacolas abertas')} · ${plural(r.contas_novas,'conta nova','contas novas')} no período.`;
+    $('#c-fina').innerHTML=`${ab.length?`<b>${R(soma)}</b> em ${plural(ab.length,'sacola aberta','sacolas abertas')}`:'Nenhuma sacola aberta'} · ${plural(r.contas_novas,'conta nova','contas novas')} no período.`;
+    clientes();
     $('#sacolas').innerHTML=ab.length?ab.map(s=>{const c=s.cliente||{}, tel=String(c.telefone||'').replace(/\D/g,'');
       const zap=tel?`<a class="chamar" href="https://wa.me/${tel.length<=11?'55'+tel:tel}" target="_blank" rel="noopener">${ICO.zap}Chamar no WhatsApp</a>`:'';
       return `<div class="reg"><span>${esc(c.nome||c.email||'Visitante anônimo')}<small>${atras(s.quando)}${c.email&&c.nome?' · '+esc(c.email):''}</small>${zap}</span>
@@ -564,6 +588,73 @@ function desenharAba(nome){
       :'<p class="vazio">Ninguém com peças paradas na sacola.</p>';
     visitantes();
   }
+}
+/* ---------- clientes cadastrados ---------- */
+let cadastros=null, cadastrosEm=0, buscandoCad=false;
+const dataBR=d=>new Date(String(d).length===10?d+'T12:00':d).toLocaleDateString('pt-BR');
+const semAcento=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+async function clientes(){
+  desenharClientes();
+  if(buscandoCad||Date.now()-cadastrosEm<25000) return;
+  buscandoCad=true;
+  try{ cadastros=(await Caya.servidor('painel',{acao:'clientes'})).clientes; cadastrosEm=Date.now(); }
+  catch(e){ if(!cadastros){ const m='<p class="vazio">Não foi possível carregar os clientes. Tentando de novo em instantes.</p>'; $('#cadastrados').innerHTML=m; $('#ficha').innerHTML=m; } }
+  buscandoCad=false; desenharClientes();
+}
+/* mesmas contas da pagina /conta/ */
+function resumoCliente(c){
+  const agora=Date.now(), pagos=c.pedidos.filter(p=>p.status==='pago'), cr=c.cashback.filter(x=>x.status_origem==='pago');
+  const disp=cr.filter(x=>new Date(x.libera_em)<=agora&&new Date(x.expira_em)>agora&&x.restante>0), lib=cr.filter(x=>new Date(x.libera_em)>agora);
+  return {pagos,disp,lib,gasto:pagos.reduce((s,p)=>s+p.total,0),saldo:disp.reduce((s,x)=>s+x.restante,0),aLiberar:lib.reduce((s,x)=>s+x.restante,0),
+    espera:c.pedidos.filter(p=>p.status==='pendente').reduce((s,p)=>s+p.total,0)};
+}
+function desenharClientes(){
+  $('#c-lista').hidden=!!clienteAberto; $('#ficha').hidden=!clienteAberto;
+  if(!cadastros){ if(clienteAberto) $('#ficha').innerHTML='<p class="vazio">Carregando…</p>'; return; }
+  if(clienteAberto){ ficha(cadastros.find(c=>c.id===clienteAberto)); return; }
+  const compraram=cadastros.filter(c=>c.pedidos.some(p=>p.status==='pago')).length;
+  $('#c-manchete').innerHTML=`<span class="num">${N(cadastros.length)}</span> ${cadastros.length===1?'cliente cadastrado':'clientes cadastrados'}`;
+  $('#cad-t').textContent=plural(compraram,'já comprou','já compraram');
+  /* quem comprou por ultimo primeiro; depois as contas sem compra */
+  const ultima=x=>{const p=x.c.pedidos.find(p=>p.status!=='cancelado'); return p?+new Date(p.criado_em):0;};
+  const q=semAcento($('#cad-busca').value.trim()), num=q.replace(/\D/g,'');
+  const lista=cadastros.filter(c=>!q||semAcento(c.nome+' '+c.email).includes(q)||(num.length>3&&String(c.telefone||'').replace(/\D/g,'').includes(num)))
+    .map(c=>({c,r:resumoCliente(c)})).sort((a,b)=>ultima(b)-ultima(a)||new Date(b.c.criado_em)-new Date(a.c.criado_em));
+  $('#cadastrados').innerHTML=lista.length?lista.map(({c,r})=>`<a class="reg cli" href="#clientes/${esc(c.id)}"><span>${esc(c.nome||c.email||'Sem nome')}<small>${c.nome&&c.email?esc(c.email)+' · ':''}desde ${dataBR(c.criado_em)}</small></span>
+    <span class="lado">${r.pagos.length?`<span class="num">${R(r.gasto)}</span><small>${plural(r.pagos.length,'compra','compras')}</small>`:r.espera?'':'<small>sem compras</small>'}${r.espera?`<small>${R(r.espera)} aguardando pagamento</small>`:''}${r.saldo?`<small>cashback ${R(r.saldo)}</small>`:''}</span></a>`).join('')
+    :`<p class="vazio">${q?'Ninguém com esse nome, e-mail ou telefone.':'Nenhuma conta criada ainda.'}</p>`;
+}
+$('#cad-busca').oninput=()=>{ if(cadastros) desenharClientes(); };
+function fotoJoia(i){
+  let f=i.foto_url; const priv=String(i.foto||'').startsWith('privado:');
+  if(!f&&i.foto&&!priv) f='../'+i.foto;
+  if(!f&&!priv){ const d=(i.detalhe||'').toLowerCase(), pc=C.pecas.find(x=>x.id===i.id);
+    const v=pc&&(pc.variacoes||[]).find(v=>(!v.pts||pc.pedras||d.includes((v.pts/100).toFixed(2).replace('.',',')+' ct'))
+      &&(!v.banda||d.includes('banda '+v.banda)||d.includes('banda '+((C.bandas.find(b=>b.id===v.banda)||{}).nome||v.banda).toLowerCase()))
+      &&(!v.ouro||d.includes('ouro '+v.ouro)));
+    if(v&&v.fotos&&v.fotos[0]) f='../'+v.fotos[0]; }
+  return f?`<img src="${esc(f)}" alt="${esc(i.nome)}">`:'<i></i>';
+}
+function ficha(c){
+  const el=$('#ficha'), voltar='<a class="voltar" href="#clientes">← Todos os clientes</a>';
+  if(!c){ el.innerHTML=voltar+'<p class="vazio">Cliente não encontrado.</p>'; return; }
+  const r=resumoCliente(c), tel=String(c.telefone||'').replace(/\D/g,'');
+  const linhas=[['E-mail',c.email],['Telefone',c.telefone],['CPF',c.cpf],['Nascimento',c.nascimento&&dataBR(c.nascimento)],['Cliente desde',dataBR(c.criado_em)]].filter(x=>x[1]);
+  const andamento=p=>p.status==='cancelado'?'cancelado':p.status==='pendente'?'aguardando pagamento':p.entrega_status==='entregue'?'entregue'
+    :p.entrega_status==='enviado'?'enviado'+(p.rastreio?' (rastreio '+p.rastreio+')':''):p.entrega_prevista?'entrega até '+diaCurto(p.entrega_prevista):'';
+  el.innerHTML=`${voltar}<h1 class="manchete">${esc(c.nome||c.email||'Sem nome')}</h1>
+    <p class="linha-fina">${r.pagos.length?`<b>${R(r.gasto)}</b> em ${plural(r.pagos.length,'compra','compras')}.`:'Nenhuma compra paga ainda.'}</p>
+    <dl class="ficha-dados">${linhas.map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>
+    ${tel?`<a class="chamar" href="https://wa.me/${tel.length<=11?'55'+tel:tel}" target="_blank" rel="noopener">${ICO.zap}Chamar no WhatsApp</a>`:''}
+    <div class="bloco"><h2>Cashback</h2><dl class="numeros"><div><dt>disponível agora</dt><dd class="num">${R(r.saldo)}</dd></div>
+      <div><dt>${r.lib.length?'a liberar a partir de '+dataBR(r.lib[0].libera_em):'a liberar'}</dt><dd class="num">${R(r.aLiberar)}</dd></div></dl>
+      ${r.disp.map(x=>`<div class="reg"><span>Cashback do pedido ${esc(x.pedido)}<small>vale até ${dataBR(x.expira_em)}</small></span><span class="lado num">${R(x.restante)}</span></div>`).join('')}</div>
+    <div class="bloco"><h2>Compras</h2>${c.pedidos.length?c.pedidos.map(p=>{ const its=p.itens||[], a=andamento(p);
+      const desc=[p.desconto_primeira?'1ª compra −'+R(p.desconto_primeira):'',p.cashback_usado?'cashback −'+R(p.cashback_usado):''].filter(Boolean).join(' · ');
+      return `<div class="joia"><div class="fotos">${its.map(fotoJoia).join('')}</div><div>${its.map(i=>esc(i.nome+(i.detalhe?' · '+i.detalhe:'')+(i.qtd>1?' ×'+i.qtd:''))+((i.aros||[]).length?`<small>${esc(i.aros.join(', '))}</small>`:'')).join('<br>')}
+        <small>${esc(p.order_nsu)} · ${dataBR(p.pago_em||p.criado_em)}${a?' · '+esc(a):''}</small>
+        ${its.filter(i=>i.gia&&/^\d+$/.test(i.gia.numero)).map(i=>`<small>GIA ${i.gia.numero} · ${esc(i.gia.resumo)}</small><a class="cert" href="https://www.gia.edu/report-check?locale=en_US&reportno=${i.gia.numero}" target="_blank" rel="noopener">Ver certificado GIA</a>`).join('')}</div>
+        <div class="lado"><span class="num">${R(p.total)}</span>${desc?`<small>${desc}</small>`:''}</div></div>`; }).join(''):'<p class="vazio">Nenhuma compra ainda.</p>'}</div>`;
 }
 /* ---------- pedidos sob medida ---------- */
 const STATUS_SM=[['novo','Novo'],['em conversa','Em conversa'],['reuniao marcada','Reunião marcada'],['orcamento enviado','Orçamento enviado'],['fechado','Fechado'],['arquivado','Arquivado']];
