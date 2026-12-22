@@ -14,7 +14,7 @@
 <link rel="icon" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-apple-180.png">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261222180311">
+<link rel="stylesheet" href="../assets/site.css?v=20261222180617">
 <style>
 :root{--ok:#141414;--suave:rgba(20,20,20,.06);--suave-2:rgba(20,20,20,.12);--barra:64px;--ease-saida:cubic-bezier(.16,1,.3,1)}
 html{scrollbar-color:var(--linha) transparent}
@@ -430,9 +430,9 @@ a.reg.cli:hover,a.reg.cli:focus-visible{background:var(--suave)}
   <p class="msg" id="av-msg" role="status"></p>
 </div>
 
-<script src="../data/catalogo.js?v=20261222180311"></script>
-<script src="../data/entrega.js?v=20261222180311"></script>
-<script src="../js/comum.js?v=20261222180311"></script>
+<script src="../data/catalogo.js?v=20261222180617"></script>
+<script src="../data/entrega.js?v=20261222180617"></script>
+<script src="../js/comum.js?v=20261222180617"></script>
 <script>
 (async function(){
 const {C,brl}=Caya, $=s=>document.querySelector(s);
@@ -738,7 +738,7 @@ function ficha(c){
       <div><dt>${r.lib.length?'a liberar a partir de '+dataBR(r.lib[0].libera_em):'a liberar'}</dt><dd class="num">${R(r.aLiberar)}</dd></div></dl>
       ${r.disp.map(x=>`<div class="reg"><span>Cashback do pedido ${esc(x.pedido)}<small>vale até ${dataBR(x.expira_em)}</small></span><span class="lado num">${R(x.restante)}</span></div>`).join('')}</div>
     <div class="bloco"><h2>Compras</h2>${c.pedidos.length?c.pedidos.map(p=>{ const its=p.itens||[], a=andamento(p);
-      const desc=[p.desconto_primeira?'1ª compra −'+R(p.desconto_primeira):'',p.cashback_usado?'cashback acumulado −'+R(p.cashback_usado):''].filter(Boolean).join('<br>'), ger=p.status==='pago'&&(c.cashback||[]).find(x=>x.pedido===p.order_nsu);
+      const desc=[p.desconto_primeira?(c.pedidos.some(o=>o.status==='pago'&&o.order_nsu!==p.order_nsu&&new Date(o.pago_em||o.criado_em)<new Date(p.criado_em))?'desconto':'1ª compra')+' −'+R(p.desconto_primeira):'',p.cashback_usado?'cashback acumulado −'+R(p.cashback_usado):''].filter(Boolean).join('<br>'), ger=p.status==='pago'&&(c.cashback||[]).find(x=>x.pedido===p.order_nsu);
       return `<div class="joia${p.status==='pendente'?' pendente" data-abre tabindex="0':''}"><div class="fotos">${its.map(fotoJoia).join('')}</div><div>${its.map(i=>esc(i.nome+(i.detalhe?' · '+i.detalhe:'')+(i.qtd>1?' ×'+i.qtd:''))+((i.aros||[]).length?`<small>${esc(i.aros.join(', '))}</small>`:'')).join('<br>')}
         <small>${esc(p.order_nsu)} · ${dataBR(p.pago_em||p.criado_em)}${a?' · '+esc(a):''}</small>
         ${its.filter(i=>i.gia&&/^\d+$/.test(i.gia.numero)).map(i=>`<small>GIA ${i.gia.numero} · ${esc(i.gia.resumo)}</small><a class="cert" href="https://www.gia.edu/report-check?locale=en_US&reportno=${i.gia.numero}" target="_blank" rel="noopener">Ver certificado GIA</a>`).join('')}</div>

@@ -7,7 +7,7 @@
 <title>Sua conta | Caya Diamonds</title>
 <link rel="icon" href="../assets/marca/favicon.png">
 <link rel="preload" href="../assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=20261222180311">
+<link rel="stylesheet" href="../assets/site.css?v=20261222180617">
 <style>
 .conta{max-width:760px;margin:0 auto;padding:clamp(56px,8vw,120px) var(--g) var(--respiro)}
 .conta h1{font-weight:300;font-stretch:112%;font-size:clamp(32px,3.6vw,52px);line-height:1.05}
@@ -128,13 +128,13 @@
   <div><b>Ajuda</b><p><a href="../ajuda/?p=trocas">Trocas e devoluções</a><br><a href="../ajuda/?p=privacidade">Privacidade</a></p></div>
 </footer>
 
-<script src="../data/catalogo.js?v=20261222180311"></script>
-<script src="../data/entrega.js?v=20261222180311"></script>
-<script src="../data/promo.js?v=20261222180311"></script>
-<script src="../js/comum.js?v=20261222180311"></script>
-<script src="../js/sacola.js?v=20261222180311"></script>
-<script src="../js/preferencia.js?v=20261222180311"></script>
-<script src="../js/faixa.js?v=20261222180311"></script>
+<script src="../data/catalogo.js?v=20261222180617"></script>
+<script src="../data/entrega.js?v=20261222180617"></script>
+<script src="../data/promo.js?v=20261222180617"></script>
+<script src="../js/comum.js?v=20261222180617"></script>
+<script src="../js/sacola.js?v=20261222180617"></script>
+<script src="../js/preferencia.js?v=20261222180617"></script>
+<script src="../js/faixa.js?v=20261222180617"></script>
 <script>
 (async function(){
 const {C,brl}=Caya, $=s=>document.querySelector(s);
@@ -213,7 +213,7 @@ async function mostrarConta(user){
   $('#cb-lista').innerHTML=disp.filter(c=>c.restante>0).map(c=>`<div class="linha"><span>Cashback do pedido ${c.pedido}</span><small>vale até ${dataBR(c.expira_em)}</small><span class="mono">${reais(c.restante)}</span></div>`).join('');
   const pagos=(ped.data||[]).filter(p=>p.status==='pago');
   $('#oferta').hidden=pagos.length>0||semPrimeira;
-  $('#compras').innerHTML=(ped.data||[]).length?(ped.data||[]).map(p=>`<div class="joia"><div class="fotos">${(p.itens||[]).map(fotoDe).join('')}</div><div class="linha"><span>${(p.itens||[]).map(i=>i.nome+(i.detalhe?' · '+i.detalhe:'')+(i.qtd>1?' ×'+i.qtd:'')).join(', ')}</span><small>${p.order_nsu} · ${dataBR(p.pago_em||p.criado_em)}${p.status==='cancelado'?' · cancelado':p.status==='pendente'?' · aguardando pagamento':''}${p.status==='pago'?(p.entrega_status==='entregue'?' · entregue':p.entrega_status==='enviado'?' · enviado'+(p.rastreio?' (rastreio '+p.rastreio+')':''):p.entrega_prevista?' · entrega até '+new Date(p.entrega_prevista+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''):''}</small><span class="mono">${p.subtotal&&p.subtotal>p.total?`<s>${reais(p.subtotal)}</s>`:''}<span class="total">${reais(p.total)}</span>${p.desconto_primeira?`<small>1ª compra −${reais(p.desconto_primeira)}</small>`:''}${p.cashback_usado?`<small>cashback acumulado −${reais(p.cashback_usado)}</small>`:''}${p.status==='pago'&&gerado[p.order_nsu]?`<small class="ganho">gerou ${reais(gerado[p.order_nsu])} de cashback</small>`:''}</span>${(p.itens||[]).filter(i=>i.gia&&/^\d+$/.test(i.gia.numero)).map(i=>`<small>GIA ${i.gia.numero} · ${i.gia.resumo}</small><a class="cert" href="https://www.gia.edu/report-check?locale=en_US&reportno=${i.gia.numero}" target="_blank" rel="noopener">Ver certificado GIA</a>`).join('')}${(p.itens||[]).filter(i=>i.certificado).map(i=>`<button type="button" class="cert" data-cert="${i.certificado}">Ver certificado GIA</button>`).join('')}</div></div>`).join(''):'<p class="vazio">Nenhuma compra ainda.</p>';
+  $('#compras').innerHTML=(ped.data||[]).length?(ped.data||[]).map(p=>`<div class="joia"><div class="fotos">${(p.itens||[]).map(fotoDe).join('')}</div><div class="linha"><span>${(p.itens||[]).map(i=>i.nome+(i.detalhe?' · '+i.detalhe:'')+(i.qtd>1?' ×'+i.qtd:'')).join(', ')}</span><small>${p.order_nsu} · ${dataBR(p.pago_em||p.criado_em)}${p.status==='cancelado'?' · cancelado':p.status==='pendente'?' · aguardando pagamento':''}${p.status==='pago'?(p.entrega_status==='entregue'?' · entregue':p.entrega_status==='enviado'?' · enviado'+(p.rastreio?' (rastreio '+p.rastreio+')':''):p.entrega_prevista?' · entrega até '+new Date(p.entrega_prevista+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):''):''}</small><span class="mono">${p.subtotal&&p.subtotal>p.total?`<s>${reais(p.subtotal)}</s>`:''}<span class="total">${reais(p.total)}</span>${p.desconto_primeira?`<small>${(ped.data||[]).some(o=>o.status==='pago'&&o.order_nsu!==p.order_nsu&&new Date(o.pago_em||o.criado_em)<new Date(p.criado_em))?'desconto':'1ª compra'} −${reais(p.desconto_primeira)}</small>`:''}${p.cashback_usado?`<small>cashback acumulado −${reais(p.cashback_usado)}</small>`:''}${p.status==='pago'&&gerado[p.order_nsu]?`<small class="ganho">gerou ${reais(gerado[p.order_nsu])} de cashback</small>`:''}</span>${(p.itens||[]).filter(i=>i.gia&&/^\d+$/.test(i.gia.numero)).map(i=>`<small>GIA ${i.gia.numero} · ${i.gia.resumo}</small><a class="cert" href="https://www.gia.edu/report-check?locale=en_US&reportno=${i.gia.numero}" target="_blank" rel="noopener">Ver certificado GIA</a>`).join('')}${(p.itens||[]).filter(i=>i.certificado).map(i=>`<button type="button" class="cert" data-cert="${i.certificado}">Ver certificado GIA</button>`).join('')}</div></div>`).join(''):'<p class="vazio">Nenhuma compra ainda.</p>';
   /* foto e certificado guardados no espaco privado da cliente: endereco assinado, vale 10 min */
   document.querySelectorAll('[data-privada]').forEach(async im=>{
     const {data}=await sb.storage.from('joias').createSignedUrl(im.dataset.privada,600); if(data) im.src=data.signedUrl; });
